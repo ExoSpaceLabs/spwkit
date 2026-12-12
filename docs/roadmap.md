@@ -120,6 +120,15 @@ not an architectural blocker.
 
 v0.8 is the last planned phase in which intentional public API/ABI cleanup may be introduced before the v0.9 freeze. It is therefore also the correct point to resolve standards work that could alter interfaces, lifecycle behavior, configuration structures or the provider contract.
 
+An initial requirement-referenced **tailoring intake** for ECSS-E-ST-40C Rev.1
+and ECSS-Q-ST-80C Rev.2 is tracked in
+[the v0.8 assurance intake](assurance-intake-v0.8.md) and its
+[machine-readable seed](../tests/compliance/v08-assurance-intake.csv).
+The [approved generic reusable-library scope](v08-assurance-tailoring-profile.md)
+is **not** mission/customer ECSS tailoring. The seed remains incomplete and
+unassessed; passing its CI structural check neither closes the full
+applicability audit nor grants a compliance claim.
+
 Planned standards work:
 
 - perform a project-wide **ECSS-E-ST-40** applicability audit for the SpWKit software lifecycle, requirements, architecture, interfaces, verification, configuration/change management and release evidence;
@@ -128,11 +137,20 @@ Planned standards work:
 - begin an **ECSS-Q-ST-80** applicability audit and identify product-assurance, verification, static-analysis, robustness and configuration-control gaps that must be closed before v1.0;
 - keep ECSS-E-ST-50-12C Rev.1 software conformance requirement-based and update the matrix as the software surface evolves.
 
-The currently deferred ECSS-E-ST-50-12C Rev.1 software capabilities are evaluated here before the API freezes:
+**ECSS claim-impact qualified v0.8 interface policy:**
 
-- **distributed interrupts** (`5.6.5`, `6.1.3`): evaluate the public capability/type/API model and implement if it belongs in the stable endpoint contract;
-- **standardized node-management parameters** (`5.6.7`): determine which parameters belong in a generic endpoint library and implement only the applicable subset rather than manufacturing an unrelated management framework to make a compliance table greener;
-- **SpaceWire MIB/service** (`5.7`, `6.5`): assess product relevance and required software surface. It may remain explicitly unsupported or move beyond v1.0 if it does not belong in the core endpoint/link toolkit.
+- **distributed interrupts** (`5.6.5.1a`, `6.1.3`): optional node/router support. May remain unimplemented in generic SpWKit, provided the actual node's unsupported-feature behavior is accounted for. The service is not claimed or verified.
+- **standardized node-management parameters** (`5.6.7a`, `5.5.3`): **mandatory for a complete SpaceWire node**, not automatically waived by delegating to a hardware provider. Identify a provider implementation plus evidence, or assess a portable software/provider interface before the v0.9 freeze. Until then, complete-node conformance is **not claimed**.
+- **SpaceWire MIB and SET/GET_PARAMETER services** (`5.7`, `6.5`): **mandatory node-level integration obligations**, currently unverified. Prioritise provider-neutral API feasibility and concrete-provider test evidence in v0.8. No blanket `not applicable` status and no positive MIB claim.
+
+The maintainer's earlier generic scope approval is **qualified** by the
+[ECSS claim-impact gate](v08-ecss-claim-impact.md) and its
+[interface design constraints](v08-spacewire-interface-dispositions.md).
+Maximise evidence-backed **software-owned** conformance without falsely
+claiming a complete node or PHY. The mandatory node-management/MIB
+review is an explicit **pre-v0.9 architecture gate**, even if final
+implementation/evidence belongs below the generic SpWKit API.
+Software-only v0.7 positive claims remain exactly the seven recorded rows.
 
 Routing and routing-switch management remain outside the core SpWKit product scope unless that scope is deliberately changed by a future architectural decision.
 

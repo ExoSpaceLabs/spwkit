@@ -21,6 +21,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Validate v0.8 assurance intake (structural checks only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check_v08_assurance_intake.py
+          python3 -m unittest discover -s tools \
+            -p 'test_check_v08_assurance_intake.py' -v
+          python3 -m unittest discover -s tools \
+            -p 'test_build_ecss_requirement_index.py' -v
+
       - name: Validate package metadata and stale markers
         shell: bash
         run: |

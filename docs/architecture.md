@@ -158,6 +158,32 @@ SpWKit does not require POSIX or heap allocation at the core API boundary. `spw_
 
 HardRT `0.4.0` is the current validated external RTOS integration baseline. CI provides POSIX execution evidence and Cortex-M7 compile/link evidence. A separate physical NUCLEO-H755ZI-Q qualification has completed through the public DRIVER boundary using real DMA2 and explicit Cortex-M7 cache synchronization. That result is MCU driver/DMA/cache runtime evidence, not physical SpaceWire controller or PHY HIL.
 
+## v0.8 node-service scope (unreleased)
+
+The maintainer's approved generic endpoint identity is **not a waiver**
+of mandatory ECSS node-level requirements. The controlling
+[claim-impact gate](v08-ecss-claim-impact.md), based on
+**ECSS-E-ST-50-12C Rev.1 (15 May 2019)**, establishes:
+
+- distributed interrupts are **optional** in a node/router (`5.6.5.1a`).
+  They are not currently implemented or advertised in SpWKit; providers
+  implementing them must meet the applicable behavior and service primitives;
+- `5.6.7a` requires a concrete SpaceWire node to expose port management
+  parameters across the layers; software link state or statistics alone
+  do **not** satisfy that requirement;
+- `5.7` and `6.5` impose MIB parameter integration and SET/GET services
+  on the complete node. Currently these are **unverified node-conformance
+  obligations**, not an ECSS `not-applicable` decision;
+- `5.6.4` time codes are optional in a node, but if supported require
+  node-side register/sequence behavior beyond SpWKit's six-bit service type.
+
+Before the planned v0.9 ABI freeze, evaluate whether a portable,
+capability-gated management API and provider-callback extension is warranted
+for a testable SpWKit contribution to MIB conformance. Even if the
+implementation is provider-owned, complete-node conformance requires named
+owner and direct evidence. No new public API or physical SpaceWire HIL is
+claimed in this documentation-only assessment.
+
 ## Hardware and FPGA stop line
 
 The public repository defines the software contracts that hardware drivers and raw-Ethernet frame providers must satisfy. It does not publish or guess proprietary implementation details such as:

@@ -190,6 +190,48 @@ Exercise:
 
 Passing these tests proves interoperability for the recorded configuration. Provider-side ECSS conformance may be claimed only for requirements explicitly mapped to and evidenced by that concrete provider/HIL campaign. It must not be generalized to untested electrical, timing or implementation requirements.
 
+## Node management and MIB obligations for a complete-node claim
+
+The provider acceptance rules above are sufficient for their explicitly
+tested **endpoint/driver and physical-link behavior**, not a blanket
+ECSS-E-ST-50-12C Rev.1 **node conformance** certificate.
+
+Before claiming an integrated **SpaceWire node** conforms, the integration
+owner shall assess, implement where applicable, and independently evidence:
+
+- `5.6.7a`: port node-management parameter availability for the
+  data-link, encoding and physical layers;
+- `5.5.3a`: required link-management controls including PortReset,
+  LinkDisabled, LinkStart and **AutoStart**, with actual state-mapping
+  tests; generic `spw_port_start/stop/reset` naming does **not** by
+  itself prove all control semantics;
+- `5.7.2`–`5.7.6`: applicable MIB control/status and parameter
+  integration;
+- `6.5.1`–`6.5.2`: applicable management GET/SET service primitives,
+  access semantics and provider interface;
+- `5.6.4`: node-side time-code register/validation/broadcast behavior
+  **if** time codes are supported by that node;
+- `5.6.5`/`6.1.3`: distributed-interrupt/acknowledgement behavior
+  **if** distributed interrupts are supported (their implementation is
+  optional under `5.6.5.1a`).
+
+**Missing management/MIB verification is a complete-node claim blocker;
+it is not a harmless `not applicable` label.** Every delegated row needs
+a concrete integration owner, component/revision, test and pass/fail evidence.
+This does not invalidate SpWKit's separately scoped seven-row **software**
+conformance statement. Until evidence is attached, use `unverified` for
+a full-node claim.
+
+The 2019 edition's `5.6.7a(2)`/`5.7.4a` references to `5.4.9`
+are inconsistent with its actual `5.4.11` encoding-management
+heading; record the issue and seek an authoritative interpretation
+rather than silently rewriting normative references.
+
+See [v0.8 claim-impact review](v08-ecss-claim-impact.md) and
+[the MIB acceptance workstream](https://github.com/ExoSpaceLabs/spwkit/issues/272).
+This is a documentation gate, **not** evidence that the actual hardware
+tests have run.
+
 ## ECSS composition
 
 For a concrete hardware system, the conformance record is composed across the boundary:
