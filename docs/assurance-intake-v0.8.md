@@ -90,7 +90,13 @@ informative annex is not promoted to a normative obligation.
 The [v0.8 interface-disposition review](v08-spacewire-interface-dispositions.md)
 separately examines ECSS-E-ST-50-12C Rev.1 `5.6.5/6.1.3` distributed
 interrupts, `5.6.7` node-management parameters and `5.7/6.5` MIB.
-The maintainer **approved those generic software-product scope decisions on 12 December 2026**. They introduce no new functionality, do not mark any ECSS requirement as software-verified, and do not determine project-specific tailoring or criticality.
+The maintainer **approved the generic library product identity and then
+qualified excluded-feature decisions** in favour of maximum ECSS conformance.
+The [claim-impact record](v08-ecss-claim-impact.md) explicitly distinguishes
+optional distributed interrupts from mandatory concrete-node management and
+MIB obligations. Those gaps **must not be marked `not applicable`** for a
+complete node. This introduces no new implementation, positive software claim
+or customer-specific tailoring.
 
 ### SpaceWire scope remains separate
 
@@ -100,7 +106,7 @@ The positive seven-row `v0.7-r2` software claim in `tests/compliance/ecss-e-st-5
 
 1. **Maintain approved generic product scope and resolve project-specific tailoring separately.** The reusable-library identity is approved in the tailoring profile; a mission/customer authority, criticality classification, security sensitivity and contract deliverables remain unknown. Unknown is not equivalent to not-applicable.
 2. **Expand the register across the applicable main-body clauses and normative DRD annexes.** For each E-ST-40 and Q-ST-80 provision, include precise sub-requirement, applicability decision, rationale, expected-output location, owner, verification method and evidence revision. Review the clauses outside the seed, annexes and cross-standard dependencies as appropriate.
-3. **Reconcile the approved endpoint scope with downstream needs.** The distributed-interrupt, node-management and MIB/service dispositions are approved as generic SpWKit project policy. Verify any downstream controller/app requirement before v0.9 ABI freeze; create an additional API proposal only with an evidenced integration need. Avoid a router or full node engine in this endpoint library.
+3. **Close claim-impact and mandatory-node interface risks before v0.9.** Distributed-interrupt support is optional, but node-management and MIB obligations are mandatory for a complete node. Decide whether a portable, capability-gated management extension is implementable and independently testable, or identify concrete provider implementation/evidence. If neither exists, prohibit a broad node claim. Avoid forcing router and full PHY behavior into the generic endpoint library.
 4. **Create product-assurance controls based on tailoring.** Formalize coding/analysis rules, tests and accepted metrics, problem/nonconformance management, security assumptions, dependencies and rebuild evidence. Separate requirements from recommendations and check toolchain/runner results as evidence actually obtained.
 5. **Lock v0.8 release evidence.** Retain candidate SHA, accepted source/ABI changes, CI gates, relevant board and software-network evidence, reproducible artifacts, baseline matched benchmarks, residual issues and a signed-off applicability record. A passing standalone inventory validator is insufficient.
 
