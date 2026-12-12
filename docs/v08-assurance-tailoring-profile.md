@@ -48,9 +48,9 @@ classification or security sensitivity has been supplied or approved.
 | Security sensitivity | **Undetermined**, varies by operational environment | Integrating mission/customer |
 | Customer/supplier responsibilities | Public project maintainer; **no ECSS contractual customer has been specified** | Mission contract owner if supplied |
 | Physical SpaceWire layer | Not implemented in generic SpWKit; delegated to concrete hardware provider | Hardware/provider team |
-| Distributed interrupts | Explicitly unsupported in generic endpoint C API | Approved disposition; provider if implemented |
-| Node management | Complete node parameter services are outside the generic C API | Integrating node/provider |
-| MIB SET/GET_PARAMETER | No complete generic MIB service | Integrating node/system or optional future adapter |
+| Distributed interrupts | Optional node/router feature (ECSS-E-ST-50-12C Rev.1 `5.6.5.1a`); unsupported by generic SpWKit; no service claim | Approved generic omission **conditional** on actual node behavior |
+| Node management | Node must expose required port management (`5.6.7a`); **implementation/evidence gap** for complete-node claim | Integrating node/provider; pre-v0.9 software/API review |
+| MIB SET/GET_PARAMETER | `5.7/6.5` requirements are **mandatory at complete-node level**; current implementation and provider evidence unverified | Integrating node/provider; high-priority pre-v0.9 architecture and evidence gate |
 | Source integrity | Local standard PDFs readable; publisher checksum/byte identity not verified | Standards custodian |
 | Full E-ST-40/Q-ST-80 applicability | **Unreviewed/incomplete**; indexed source IDs are not decisions | v0.8 assurance audit #271 |
 | Release performance anomaly | PC↔STM32 burst sensitivity isolated; mechanism not confirmed | Issue #266, separate from normative compliance |
@@ -93,6 +93,9 @@ See [the 20-row initial evidence-intake seed](../tests/compliance/v08-assurance-
 [the full source-ID index procedure](assurance-intake-v0.8.md)
 and [approved endpoint interface boundary](v08-spacewire-interface-dispositions.md).
 
-**Status is intentionally conservative:** beyond the three approved
-generic feature exclusions, no new software compliance/assurance status
-has been determined by this profile.
+**Status is intentionally conservative:** optional unsupported distributed
+interrupts do not invalidate the *seven-row software subset* claim, whereas
+mandatory management/MIB requirements remain open and **block any broader
+complete-node claim** until implementation and proof. This profile does not
+make a customer tailoring decision or a new positive software claim. See
+[claim-impact assessment](v08-ecss-claim-impact.md).
