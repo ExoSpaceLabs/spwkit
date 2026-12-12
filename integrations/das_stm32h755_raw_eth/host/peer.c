@@ -4,6 +4,8 @@
 #include <spwkit/raw_ethernet.h>
 #include <spwkit/spwkit.h>
 #include "backends/ethernet/vspw_hil_diagnostics.h"
+#include "backends/ethernet/raw_ethernet_transport_provider.h"
+#include "backends/ethernet/vspw_tp.h"
 
 #include <arpa/inet.h>
 #include <errno.h>
@@ -27,6 +29,7 @@
 #define PEER_MAX_ITERATIONS 4096u
 #define PEER_MAX_PAYLOAD_CASES 32u
 #define PEER_LINK_ID UINT32_C(0x44534153)
+#define PEER_MAX_FRAGMENT_GAP_US 2000u
 
 typedef struct packet_context {
     char interface_name[IFNAMSIZ];
@@ -36,6 +39,9 @@ typedef struct packet_context {
     bool started;
     uint64_t tx_frames;
     uint64_t tx_bytes;
+    uint32_t tx_fragment_gap_us;
+    uint64_t paced_fragments;
+    uint64_t pacing_elapsed_ns;
     uint64_t rx_frames;
     uint64_t rx_bytes;
 } packet_context_t;
@@ -49,6 +55,7 @@ static const uint8_t DONE_PACKET[8] = {
 static uint8_t g_tx[PEER_MAX_PACKET];
 static uint8_t g_rx[PEER_MAX_PACKET];
 static uint64_t g_samples[PEER_MAX_ITERATIONS];
+static uint64_t monotonic_ns(void);
 
 static int timeout_ms(spw_timeout_us_t timeout_us) {
     uint64_t rounded;
@@ -131,6 +138,48 @@ static spw_result_t io_reset(void* raw) {
     return io_stop(raw);
 }
 
+/* Diagnostic-only pacing: space non-first DATA fragments, not ACKs or
+ * keepalives. The base case (gap=0) stays on the unmodified I/O fast path.
+ * Never delay a callback invoked with SPW_TIMEOUT_IMMEDIATE (retries). */
+static spw_result_t pace_nonfirst_data_fragment(
+    packet_context_t* context, const uint8_t* frame,
+    size_t frame_size, spw_timeout_us_t timeout_us) {
+    spw_vspw_tp_header_t header = SPW_VSPW_TP_HEADER_INITIALIZER;
+    const size_t envelope = SPW_RAW_ETHERNET_CARRIER_OVERHEAD;
+    struct timespec remaining;
+    uint64_t start_ns;
+
+    if (context->tx_fragment_gap_us == 0u ||
+        timeout_us == SPW_TIMEOUT_IMMEDIATE ||
+        frame_size < envelope + SPW_VSPW_TP_HEADER_SIZE ||
+        spw_vspw_tp_decode_header(
+            frame + envelope, frame_size - envelope, &header) !=
+            SPW_VSPW_TP_DECODE_OK ||
+        header.type != SPW_VSPW_TP_DATA ||
+        header.fragment_offset == 0u) {
+        return SPW_OK;
+    }
+    if (timeout_us != SPW_TIMEOUT_INFINITE &&
+        timeout_us < context->tx_fragment_gap_us) {
+        return SPW_ERR_TIMEOUT;
+    }
+
+    remaining.tv_sec = 0;
+    remaining.tv_nsec = (long)context->tx_fragment_gap_us * 1000L;
+    start_ns = monotonic_ns();
+    while (nanosleep(&remaining, &remaining) != 0) {
+        if (errno != EINTR) return SPW_ERR_BACKEND;
+    }
+    ++context->paced_fragments;
+    {
+        const uint64_t elapsed = monotonic_ns();
+        if (elapsed >= start_ns) {
+            context->pacing_elapsed_ns += elapsed - start_ns;
+        }
+    }
+    return SPW_OK;
+}
+
 static spw_result_t io_send(void* raw,
                             const uint8_t* frame,
                             size_t frame_size,
@@ -143,6 +192,11 @@ static spw_result_t io_send(void* raw,
         frame == NULL || frame_size < ETH_HLEN ||
         frame_size > PEER_FRAME_CAPACITY) {
         return SPW_ERR_INVALID_ARGUMENT;
+    }
+    {
+        const spw_result_t paced = pace_nonfirst_data_fragment(
+            context, frame, frame_size, timeout_us);
+        if (paced != SPW_OK) return paced;
     }
     if (!wait_fd(context->fd, POLLOUT, timeout_us)) {
         return SPW_ERR_TIMEOUT;
@@ -479,6 +533,8 @@ static int run_bulk(spw_port_t* port,
     const uint64_t tx_bytes_before = io->tx_bytes;
     const uint64_t rx_frames_before = io->rx_frames;
     const uint64_t rx_bytes_before = io->rx_bytes;
+    const uint64_t paced_before = io->paced_fragments;
+    const uint64_t pacing_ns_before = io->pacing_elapsed_ns;
     spw_vspw_diagnostics_t diag_before, diag_after;
     uint64_t start;
     if (spwkit_private_vspw_diagnostics(port, &diag_before) != SPW_OK) {
@@ -569,7 +625,10 @@ static int run_bulk(spw_port_t* port,
                ",\"vspw_bulk_ack_matched\":%llu"
                ",\"vspw_bulk_tx_slot_wait_calls\":%llu"
                ",\"vspw_bulk_tx_slot_wait_us\":%llu"
-               ",\"vspw_bulk_provider_receive_us\":%llu}\n",
+               ",\"vspw_bulk_provider_receive_us\":%llu"
+               ",\"tx_fragment_gap_us\":%u"
+               ",\"tx_paced_fragments\":%llu"
+               ",\"tx_pacing_elapsed_ns\":%llu}\n",
                payload_size,
                (unsigned long long)total_bytes,
                (unsigned long long)transferred,
@@ -602,7 +661,10 @@ static int run_bulk(spw_port_t* port,
                (unsigned long long)(diag_after.tx_slot_wait_us_total -
                                     diag_before.tx_slot_wait_us_total),
                (unsigned long long)(diag_after.provider_receive_us_total -
-                                    diag_before.provider_receive_us_total));
+                                    diag_before.provider_receive_us_total),
+               io->tx_fragment_gap_us,
+               (unsigned long long)(io->paced_fragments - paced_before),
+               (unsigned long long)(io->pacing_elapsed_ns - pacing_ns_before));
         fflush(stdout);
     }
     return 1;
@@ -615,7 +677,8 @@ static void usage(const char* program) {
             "  --warmup N           RTT warmup exchanges (default 16)\n"
             "  --payloads CSV       RTT payloads <= 4096 bytes\n"
             "  --bulk-bytes N       verified echoed bytes; 0 disables bulk\n"
-            "  --bulk-payload N     bulk logical packet size (default 4096)\n",
+            "  --bulk-payload N     bulk logical packet size (default 4096)\n"
+             "  --tx-fragment-gap-us N  pause before non-first DATA fragments; 0..2000 (default 0)\n",
             program);
 }
 
@@ -635,6 +698,7 @@ int main(int argc, char** argv) {
     size_t size_count = 10u;
     uint64_t bulk_bytes = 0u;
     size_t bulk_payload = 4096u;
+    uint64_t tx_fragment_gap_us = 0u;
     size_t index;
     int i;
 
@@ -664,6 +728,12 @@ int main(int argc, char** argv) {
                 return 2;
             }
             bulk_payload = (size_t)parsed;
+        } else if (strcmp(argv[i], "--tx-fragment-gap-us") == 0 && i + 1 < argc) {
+            if (!parse_u64(argv[++i], &tx_fragment_gap_us) ||
+                tx_fragment_gap_us > PEER_MAX_FRAGMENT_GAP_US) {
+                usage(argv[0]);
+                return 2;
+            }
         } else {
             usage(argv[0]);
             return 2;
@@ -677,6 +747,9 @@ int main(int argc, char** argv) {
 
     memset(&io, 0, sizeof(io));
     io.fd = -1;
+    io.tx_fragment_gap_us = (uint32_t)tx_fragment_gap_us;
+    fprintf(stderr, "[host] TX non-first DATA fragment gap=%u us\n",
+            io.tx_fragment_gap_us);
     if (strlen(interface_name) >= sizeof(io.interface_name)) return 2;
     (void)snprintf(io.interface_name, sizeof(io.interface_name), "%s",
                    interface_name);
