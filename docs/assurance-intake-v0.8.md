@@ -18,6 +18,53 @@ The exact Library file names and publisher links are recorded in `/Standards/SOU
 
 **Tailoring boundary:** E-ST-40 clause 1 concerns product software within a space-project product tree and tailoring; Q-ST-80 clause 1 addresses space-system software and relevant non-deliverable supporting software. SpWKit is a reusable, open-source C11 endpoint/link toolkit intended for multiple possible missions and systems, not itself a contracted flight-software delivery or a certified node. Project contract, software criticality, security sensitivity, customer/supplier roles, platform and deployment decide which requirements apply. E-ST-40 clause 4.4 and Q-ST-80 clause 4.3 call for tailoring; applicability cannot be inferred merely from a GitHub CI PASS.
 
+## Source completeness boundary and annex DRDs
+
+A reproducible source-ID indexer is provided in
+`tools/build_ecss_requirement_index.py` with hardware-free synthetic fixture
+tests. On the two directly inspected Library PDFs, it extracted **1,130 unique
+requirement identifiers** without copying normative requirement prose:
+
+| Inspected source | Main-body IDs | Normative annex/DRD IDs | Total IDs |
+|---|---:|---:|---:|
+| ECSS-E-ST-40C Rev.1 | 278 | 505 | **783** |
+| ECSS-Q-ST-80C Rev.2 | 296 | 51 | **347** |
+| **Combined** | **574** | **556** | **1,130** |
+
+**These counts are document-index completeness evidence, not 1,130
+independently applicable SpWKit requirements.** Most E-ST-40 appendix IDs
+belong to document-requirements-definition (DRD) templates. The applicability
+of each DRD/output depends on the chosen lifecycle and contractual tailoring.
+The first 20-row CSV is a manually assessed *candidate subset*, and none of
+its rows is promoted to a positive conformance claim.
+
+To rebuild the full source-location index **locally**, supply the user-owned
+PDF files from the exact editions. The standard PDFs remain outside the
+SpWKit repository:
+
+```bash
+python3 tools/build_ecss_requirement_index.py \
+  --e-st-40 "/path/to/ECSS-E-ST-40C-Rev.1.pdf" \
+  --q-st-80 "/path/to/ECSS-Q-ST-80C-Rev.2.pdf" \
+  --seed tests/compliance/v08-assurance-intake.csv \
+  --csv build/assurance/v08-ecss-source-id-index.csv \
+  --manifest build/assurance/v08-ecss-source-id-manifest.json
+```
+
+The generated `status=unassessed` rows contain **identifier, body/annex
+location, PDF page and source edition only**. They are source locators, not
+requirement statements, compliance decisions or evidence claims. The manifest
+records the input PDFs' SHA-256 so the index can be reproduced without
+assuming publisher byte identity. The script checks exact ID counts for
+the **locally inspected PDFs** and cross-checks the 20 seed identifiers and
+clause/page citations.
+
+Completing the normative audit in #271 requires reviewing the whole
+**main body plus normative DRD annexes**, not merely E-ST-40 clause 5
+and Q-ST-80 clauses 5 and 6. For every applicable item the project must
+record tailored rationale, owner, acceptable evidence and verifier. An
+informative annex is not promoted to a normative obligation.
+
 ## Initial candidate obligation inventory
 
 `tests/compliance/v08-assurance-intake.csv` is a machine-readable **20-row seed** covering E-ST-40 and Q-ST-80 requirements with clause, requirement identifier, inspected PDF page, provisional role, preliminary evidence pointers, potential API impact, and open decision.
@@ -45,7 +92,7 @@ The positive seven-row `v0.7-r2` software claim in `tests/compliance/ecss-e-st-5
 ## v0.8 closure sequence
 
 1. **Approve product/service scope and tailoring authority.** Explicitly record whether the reference target is a reusable library, a particular mission deployment or both. Identify the owner of customer-specific deliverables, criticality classification and security sensitivity. Unknown is not equivalent to not-applicable.
-2. **Expand the register to every relevant clause-5 requirement.** For each E-ST-40 and Q-ST-80 provision, include precise sub-requirement, applicability decision, rationale, expected-output location, owner, verification method and evidence revision. Review the clauses outside the seed, annexes and cross-standard dependencies as appropriate.
+2. **Expand the register across the applicable main-body clauses and normative DRD annexes.** For each E-ST-40 and Q-ST-80 provision, include precise sub-requirement, applicability decision, rationale, expected-output location, owner, verification method and evidence revision. Review the clauses outside the seed, annexes and cross-standard dependencies as appropriate.
 3. **Resolve interface-sensitive requirements first.** Review supported packet/time-code/error semantics and explicitly decide the deferred distributed-interrupt, node-management and MIB/service obligations listed in `docs/roadmap.md`. Don't force a generic router or complete node engine into this endpoint library merely to fill a compliance table.
 4. **Create product-assurance controls based on tailoring.** Formalize coding/analysis rules, tests and accepted metrics, problem/nonconformance management, security assumptions, dependencies and rebuild evidence. Separate requirements from recommendations and check toolchain/runner results as evidence actually obtained.
 5. **Lock v0.8 release evidence.** Retain candidate SHA, accepted source/ABI changes, CI gates, relevant board and software-network evidence, reproducible artifacts, baseline matched benchmarks, residual issues and a signed-off applicability record. A passing standalone inventory validator is insufficient.
