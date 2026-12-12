@@ -18,6 +18,8 @@ The exact Library file names and publisher links are recorded in `/Standards/SOU
 
 **Tailoring boundary:** E-ST-40 clause 1 concerns product software within a space-project product tree and tailoring; Q-ST-80 clause 1 addresses space-system software and relevant non-deliverable supporting software. SpWKit is a reusable, open-source C11 endpoint/link toolkit intended for multiple possible missions and systems, not itself a contracted flight-software delivery or a certified node. Project contract, software criticality, security sensitivity, customer/supplier roles, platform and deployment decide which requirements apply. E-ST-40 clause 4.4 and Q-ST-80 clause 4.3 call for tailoring; applicability cannot be inferred merely from a GitHub CI PASS.
 
+The maintainer approved the [generic reusable-library product profile](v08-assurance-tailoring-profile.md) on 12 December 2026. **Mission/project criticality, security sensitivity, customer roles and the full ECSS applicability matrix remain undetermined.** This project decision does not constitute a customer-sanctioned ECSS tailoring.
+
 ## Source completeness boundary and annex DRDs
 
 A reproducible source-ID indexer is provided in
@@ -96,7 +98,7 @@ The positive seven-row `v0.7-r2` software claim in `tests/compliance/ecss-e-st-5
 
 ## v0.8 closure sequence
 
-1. **Approve product/service scope and tailoring authority.** Explicitly record whether the reference target is a reusable library, a particular mission deployment or both. Identify the owner of customer-specific deliverables, criticality classification and security sensitivity. Unknown is not equivalent to not-applicable.
+1. **Maintain approved generic product scope and resolve project-specific tailoring separately.** The reusable-library identity is approved in the tailoring profile; a mission/customer authority, criticality classification, security sensitivity and contract deliverables remain unknown. Unknown is not equivalent to not-applicable.
 2. **Expand the register across the applicable main-body clauses and normative DRD annexes.** For each E-ST-40 and Q-ST-80 provision, include precise sub-requirement, applicability decision, rationale, expected-output location, owner, verification method and evidence revision. Review the clauses outside the seed, annexes and cross-standard dependencies as appropriate.
 3. **Reconcile the approved endpoint scope with downstream needs.** The distributed-interrupt, node-management and MIB/service dispositions are approved as generic SpWKit project policy. Verify any downstream controller/app requirement before v0.9 ABI freeze; create an additional API proposal only with an evidenced integration need. Avoid a router or full node engine in this endpoint library.
 4. **Create product-assurance controls based on tailoring.** Formalize coding/analysis rules, tests and accepted metrics, problem/nonconformance management, security assumptions, dependencies and rebuild evidence. Separate requirements from recommendations and check toolchain/runner results as evidence actually obtained.
