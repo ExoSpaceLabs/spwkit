@@ -137,17 +137,20 @@ Planned standards work:
 - begin an **ECSS-Q-ST-80** applicability audit and identify product-assurance, verification, static-analysis, robustness and configuration-control gaps that must be closed before v1.0;
 - keep ECSS-E-ST-50-12C Rev.1 software conformance requirement-based and update the matrix as the software surface evolves.
 
-**Approved v0.8 generic endpoint support boundary (12 December 2026):**
+**ECSS claim-impact qualified v0.8 interface policy:**
 
-- **distributed interrupts** (`5.6.5`, `6.1.3`): explicitly unsupported in the generic SpWKit endpoint C API. No capability bit or service stub is advertised; integration into a concrete node remains independently subject to applicable node/provider requirements;
-- **standardized node-management parameters** (`5.6.7`): delegated to the concrete integrating SpaceWire node/provider. Portable link-state and statistics calls are not equivalent to a full node-management implementation;
-- **SpaceWire MIB/service** (`5.7`, `6.5`): outside the generic link toolkit and not claimed. A later optional/provider-specific adapter may be considered if a real application demonstrates a need.
+- **distributed interrupts** (`5.6.5.1a`, `6.1.3`): optional node/router support. May remain unimplemented in generic SpWKit, provided the actual node's unsupported-feature behavior is accounted for. The service is not claimed or verified.
+- **standardized node-management parameters** (`5.6.7a`, `5.5.3`): **mandatory for a complete SpaceWire node**, not automatically waived by delegating to a hardware provider. Identify a provider implementation plus evidence, or assess a portable software/provider interface before the v0.9 freeze. Until then, complete-node conformance is **not claimed**.
+- **SpaceWire MIB and SET/GET_PARAMETER services** (`5.7`, `6.5`): **mandatory node-level integration obligations**, currently unverified. Prioritise provider-neutral API feasibility and concrete-provider test evidence in v0.8. No blanket `not applicable` status and no positive MIB claim.
 
-The [approved interface disposition record](v08-spacewire-interface-dispositions.md)
-contains the normative boundaries, architecture rationale and revision gates.
-These are **approved project-scoping decisions**, not evidence of ECSS
-compliance or customer-specific tailoring. An implementation-driven API change
-before v0.9 requires its own approved design and contract tests.
+The maintainer's earlier generic scope approval is **qualified** by the
+[ECSS claim-impact gate](v08-ecss-claim-impact.md) and its
+[interface design constraints](v08-spacewire-interface-dispositions.md).
+Maximise evidence-backed **software-owned** conformance without falsely
+claiming a complete node or PHY. The mandatory node-management/MIB
+review is an explicit **pre-v0.9 architecture gate**, even if final
+implementation/evidence belongs below the generic SpWKit API.
+Software-only v0.7 positive claims remain exactly the seven recorded rows.
 
 Routing and routing-switch management remain outside the core SpWKit product scope unless that scope is deliberately changed by a future architectural decision.
 
