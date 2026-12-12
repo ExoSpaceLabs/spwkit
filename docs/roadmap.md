@@ -120,6 +120,13 @@ not an architectural blocker.
 
 v0.8 is the last planned phase in which intentional public API/ABI cleanup may be introduced before the v0.9 freeze. It is therefore also the correct point to resolve standards work that could alter interfaces, lifecycle behavior, configuration structures or the provider contract.
 
+An initial requirement-referenced **tailoring intake** for ECSS-E-ST-40C Rev.1
+and ECSS-Q-ST-80C Rev.2 is tracked in
+[the v0.8 assurance intake](assurance-intake-v0.8.md) and its
+[machine-readable seed](../tests/compliance/v08-assurance-intake.csv).
+The seed is explicitly incomplete and unassessed; passing its CI structural
+check neither closes the full applicability audit nor grants a compliance claim.
+
 Planned standards work:
 
 - perform a project-wide **ECSS-E-ST-40** applicability audit for the SpWKit software lifecycle, requirements, architecture, interfaces, verification, configuration/change management and release evidence;
