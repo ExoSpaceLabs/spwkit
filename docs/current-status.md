@@ -184,7 +184,7 @@ v0.9.x  API freeze, ECSS-E-ST-40/Q-ST-80 evidence hardening, compatibility gates
 v1.0.0  stable software contract and documented standards applicability/compliance status
 ```
 
-The maintainer approved the [v0.8 generic endpoint support boundary](v08-spacewire-interface-dispositions.md) on 12 December 2026: distributed interrupts are not exposed by the generic library, concrete node management remains with the integrating node/provider, and the MIB/service is outside the core public API. No new runtime capability or ECSS conformance claim follows from this project-scope decision. Any demonstrated cross-provider need before v0.9 must be separately reviewed. Routing remains outside the core endpoint/link scope unless the architecture is deliberately changed.
+The maintainer approved the generic endpoint product scope, then **qualified its excluded-feature decisions in favour of maximum evidence-backed ECSS conformance**: distributed interrupts are explicitly optional under ECSS-E-ST-50-12C Rev.1 `5.6.5.1a`, but `5.6.7` node-management parameters and `5.7/6.5` MIB/services introduce **mandatory obligations for a complete node**. The generic software API currently does not satisfy those entire node-level requirements. Their implementation/verified delegation is a [pre-v0.9 architecture and evidence gate](v08-ecss-claim-impact.md). No full node/system/PHY claim is made; the seven v0.7 software-only positive rows remain unchanged. Routing remains outside the endpoint/link implementation scope unless deliberately changed.
 
 See #209 and workstreams #210-#216 plus [`roadmap.md`](roadmap.md).
 
