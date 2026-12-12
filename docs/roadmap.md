@@ -124,8 +124,10 @@ An initial requirement-referenced **tailoring intake** for ECSS-E-ST-40C Rev.1
 and ECSS-Q-ST-80C Rev.2 is tracked in
 [the v0.8 assurance intake](assurance-intake-v0.8.md) and its
 [machine-readable seed](../tests/compliance/v08-assurance-intake.csv).
-The seed is explicitly incomplete and unassessed; passing its CI structural
-check neither closes the full applicability audit nor grants a compliance claim.
+The [approved generic reusable-library scope](v08-assurance-tailoring-profile.md)
+is **not** mission/customer ECSS tailoring. The seed remains incomplete and
+unassessed; passing its CI structural check neither closes the full
+applicability audit nor grants a compliance claim.
 
 Planned standards work:
 
