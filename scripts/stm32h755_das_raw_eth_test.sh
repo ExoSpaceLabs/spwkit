@@ -13,6 +13,7 @@ CLOCK_HZ=400000000
 PAYLOADS="0,16,64,128,256,512,1024,1200,1400,4096"
 BULK_BYTES=0
 BULK_PAYLOAD=4096
+TX_FRAGMENT_GAP_US=0
 GDB_BIN=""
 OPENOCD_PID=""
 REMOTE_PEER_SSH=""
@@ -53,6 +54,7 @@ Options:
   --payloads CSV          RTT payload sweep, each value 0..4096 bytes.
   --bulk-bytes N          Verified echoed bytes after RTT sweep; 0 disables bulk.
   --bulk-payload N        Bulk logical packet size 1..4096 (default 4096).
+  --tx-fragment-gap-us N  Host-only gap before subsequent DATA fragments (0..2000 us).
   --openocd-scripts DIR   OpenOCD scripts root.
   -h, --help              Show this help.
 
@@ -77,6 +79,7 @@ while [[ $# -gt 0 ]]; do
     --payloads) PAYLOADS="$2"; shift 2 ;;
     --bulk-bytes) BULK_BYTES="$2"; shift 2 ;;
     --bulk-payload) BULK_PAYLOAD="$2"; shift 2 ;;
+    --tx-fragment-gap-us) TX_FRAGMENT_GAP_US="$2"; shift 2 ;;
     --openocd-scripts) OPENOCD_SCRIPTS="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
@@ -90,6 +93,16 @@ need() {
   }
 }
 
+# Make every derived CMake installation prefix absolute. A relative --build-root
+# otherwise makes firmware find_package(SpWKit) fail after a successful install.
+if [[ "$BUILD_ROOT" != /* ]]; then
+  BUILD_ROOT="$PWD/$BUILD_ROOT"
+fi
+[[ "$TX_FRAGMENT_GAP_US" =~ ^(0|[1-9][0-9]{0,3})$ ]] &&
+  (( TX_FRAGMENT_GAP_US <= 2000 )) || {
+  echo "--tx-fragment-gap-us must be an integer in 0..2000" >&2
+  exit 2
+}
 source "$ROOT_DIR/scripts/lib/hil_prerequisites.sh"
 spwkit_hil_prepare_tools
 
@@ -290,12 +303,13 @@ das_commit=$DAS_SHA
 stm32cubeh7_commit=$CUBE_SHA
 spwkit_commit=$(git -C "$ROOT_DIR" rev-parse HEAD)
 stm32_clock_hz=$CLOCK_HZ
+tx_fragment_gap_us=$TX_FRAGMENT_GAP_US
 EOF
 
 status "SpWKit STM32H755 raw-Ethernet HIL"
 status "interface=$INTERFACE host_mac=$HOST_MAC"
 status "DAS release=$PINNED_DAS_TAG revision=$DAS_SHA"
-status "clock_hz=$CLOCK_HZ payloads=$PAYLOADS bulk_bytes=$BULK_BYTES bulk_payload=$BULK_PAYLOAD"
+status "clock_hz=$CLOCK_HZ payloads=$PAYLOADS bulk_bytes=$BULK_BYTES bulk_payload=$BULK_PAYLOAD tx_fragment_gap_us=$TX_FRAGMENT_GAP_US"
 status "STM32CubeH7 revision=$CUBE_SHA"
 status "full build/debug logs: $RUN_LOG_DIR"
 
@@ -461,7 +475,7 @@ set +e
 if [[ -n "$REMOTE_PEER_SSH" ]]; then
   # The binary on the Pi has cap_net_raw; do not require remote root or
   # redirect standard input away from its SSH control session.
-  remote_ssh "'$REMOTE_PEER_BIN' --interface '$INTERFACE' --iterations '$ITERATIONS' --warmup '$WARMUP' --payloads '$PAYLOADS' --bulk-bytes '$BULK_BYTES' --bulk-payload '$BULK_PAYLOAD'" 2>&1 | tee "$HOST_LOG"
+  remote_ssh "'$REMOTE_PEER_BIN' --interface '$INTERFACE' --iterations '$ITERATIONS' --warmup '$WARMUP' --payloads '$PAYLOADS' --bulk-bytes '$BULK_BYTES' --bulk-payload '$BULK_PAYLOAD' --tx-fragment-gap-us '$TX_FRAGMENT_GAP_US'" 2>&1 | tee "$HOST_LOG"
   HOST_RC=${PIPESTATUS[0]}
 else
   sudo "$HOST_PEER" \
@@ -470,7 +484,8 @@ else
     --warmup "$WARMUP" \
     --payloads "$PAYLOADS" \
     --bulk-bytes "$BULK_BYTES" \
-    --bulk-payload "$BULK_PAYLOAD" 2>&1 | tee "$HOST_LOG"
+    --bulk-payload "$BULK_PAYLOAD" \
+    --tx-fragment-gap-us "$TX_FRAGMENT_GAP_US" 2>&1 | tee "$HOST_LOG"
   HOST_RC=${PIPESTATUS[0]}
 fi
 set -e
