@@ -12,6 +12,7 @@ BULK_BYTES=""
 PROFILE=benchmark
 SHOW_PLAN=0
 BULK_PAYLOAD=4096
+TX_FRAGMENT_GAP_US=0
 REMOTE_PEER_SSH=""
 REMOTE_PEER_BIN=""
 
@@ -37,6 +38,7 @@ Options:
   --warmup N              default: 16
   --bulk-bytes N          benchmark: 16777216 (16 MiB); stress: 1073741824 (1 GiB)
   --bulk-payload N        default: 4096
+  --tx-fragment-gap-us N  host-only spacing of non-first DATA fragments; 0..2000 us
   -h, --help
 USAGE
 }
@@ -55,6 +57,7 @@ while [[ $# -gt 0 ]]; do
     --warmup) WARMUP="$2"; shift 2 ;;
     --bulk-bytes) BULK_BYTES="$2"; shift 2 ;;
     --bulk-payload) BULK_PAYLOAD="$2"; shift 2 ;;
+    --tx-fragment-gap-us) TX_FRAGMENT_GAP_US="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -84,7 +87,15 @@ for clock_hz in $CLOCKS; do
     *) echo "Unsupported DAS clock in --clocks: $clock_hz" >&2; exit 2 ;;
   esac
 done
-echo "[campaign] profile=$PROFILE clocks=${CLOCKS} bulk_bytes=$BULK_BYTES (verified echo)"
+[[ "$TX_FRAGMENT_GAP_US" =~ ^(0|[1-9][0-9]{0,3})$ ]] &&
+  (( TX_FRAGMENT_GAP_US <= 2000 )) || {
+  echo "--tx-fragment-gap-us must be an integer in 0..2000" >&2
+  exit 2
+}
+if [[ "$OUTPUT_ROOT" != /* ]]; then
+  OUTPUT_ROOT="$PWD/$OUTPUT_ROOT"
+fi
+echo "[campaign] profile=$PROFILE clocks=${CLOCKS} bulk_bytes=$BULK_BYTES gap_us=$TX_FRAGMENT_GAP_US (verified echo)"
 if (( SHOW_PLAN )); then
   echo "[campaign] SHOW-PLAN: no package installation, builds, flashing or packets"
   exit 0
@@ -106,6 +117,7 @@ bulk_bytes=$BULK_BYTES
 bulk_payload_bytes=$BULK_PAYLOAD
 iterations=$ITERATIONS
 warmup=$WARMUP
+tx_fragment_gap_us=$TX_FRAGMENT_GAP_US
 EOF
 
 for clock_hz in $CLOCKS; do
@@ -130,6 +142,7 @@ for clock_hz in $CLOCKS; do
     --warmup "$WARMUP" \
     --bulk-bytes "$BULK_BYTES" \
     --bulk-payload "$BULK_PAYLOAD" \
+    --tx-fragment-gap-us "$TX_FRAGMENT_GAP_US" \
     "${extra_peer_args[@]}"
 done
 

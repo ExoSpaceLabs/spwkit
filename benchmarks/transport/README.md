@@ -364,3 +364,72 @@ be executed manually using `--host HOST_LOG --board GDB_LOG
 --bulk-bytes N`. Historical archives without the newly instrumented
 VSPW counters remain valid *historical functional evidence*, but they
 cannot pass the new VSPW diagnostic qualification gate.
+
+
+## Targeted RX-burst attribution (#266)
+
+This is **diagnostic fixture code only**, not a change to the public
+SpWKit runtime, VSPW wire format or default ACK policy. The 2026-12-12
+400 MHz physical PC->STM32 run transferred 4 MiB correctly, but the
+host reported 532 ACK timeouts, 532 whole-message retry attempts and
+1596 retransmitted DATA fragments. The STM32 reported zero retries.
+The mismatch is consistent with lost or unserviced host->STM32 fragments,
+but does not by itself prove a DMA ring overflow.
+
+The experimental `--tx-fragment-gap-us N` option in the Linux
+`spwkit_das_host_peer` accepts 0..2000 microseconds, default **0**.
+With nonzero N, the AF_PACKET test binding sleeps **before each non-first
+DATA fragment** of an original logical packet. It does not pace the first
+fragment, ACKs, keepalives, or immediate-timeout retry sends.
+This is intentionally not an Ethernet/VSPW production rate limiter.
+Linux `nanosleep` is subject to scheduler oversleep: the bulk JSONL record
+includes requested `tx_fragment_gap_us`, actual `tx_pacing_elapsed_ns`
+and `tx_paced_fragments`. Compare measured pacing, not just requested values.
+The 20 ms ACK timeout and three-retry profile remain unchanged.
+
+On the PC, from the diagnostic PR branch at its verified commit:
+
+```bash
+for gap in 0 250 500; do
+  bash scripts/stm32h755_das_raw_eth_campaign.sh \
+    --interface enp0s31f6 --clocks "400000000" \
+    --bulk-bytes 4194304 --iterations 32 --warmup 8 \
+    --payloads 0,64,1400,4096 \
+    --tx-fragment-gap-us "$gap" \
+    --output-root "$PWD/build/vspw-diagnostics/pc-gap-${gap}"
+done
+```
+
+Run the zero-gap case **again** on the diagnostic revision before interpreting
+pacing differences against historical results from the earlier campaign SHA.
+Each run must use a distinct output directory; a campaign removes its own
+selected directory before rebuilding. Preserve the full directories, including
+`evidence/dependencies.txt`, host JSONL and board GDB logs.
+
+For a Pi->STM32 comparison, check out the **same diagnostic SHA on the Pi**
+and execute `bash scripts/stm32h755_pi_peer_prepare.sh eth0` on the Pi.
+Keep ST-LINK USB attached to the PC, connect Pi eth0 to STM32 CN14,
+use SSH over Pi Wi-Fi and run from the PC:
+
+```bash
+bash scripts/stm32h755_das_raw_eth_campaign.sh \
+  --interface eth0 --peer-ssh USER@PI_WIFI_IP \
+  --peer-bin /ABSOLUTE/PATH/TO/PI/spwkit_das_host_peer \
+  --clocks "400000000" --bulk-bytes 4194304 \
+  --iterations 32 --warmup 8 --payloads 0,64,1400,4096 \
+  --tx-fragment-gap-us 0 \
+  --output-root "$PWD/build/vspw-diagnostics/pi-gap-0"
+```
+
+The Pi preparer prints the executable's absolute path. Do not copy the PC
+x86_64 executable to the Pi; compile the Pi executable on its own architecture.
+
+Interpretation gate: compare `vspw_bulk_retry_attempts`,
+`vspw_bulk_retransmitted_frames`, `vspw_bulk_ack_timeouts`,
+4 KiB RTT percentiles, elapsed time, verified packet count and physical
+DAS diagnostics for each run. A pacing-correlated reduction in retries
+supports a burst-servicing hypothesis but is **not proof** of descriptor
+exhaustion. The released DAS v0.1.0 uses a four-entry RX DMA descriptor ring
+and polls frames; actual MAC/DMA overflow and drop counters would still be
+needed to demonstrate the mechanism. Confirm repeated runs and control
+for host scheduling, link configuration and the measurement perturbation.
