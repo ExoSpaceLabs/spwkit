@@ -160,24 +160,29 @@ HardRT `0.4.0` is the current validated external RTOS integration baseline. CI p
 
 ## v0.8 node-service scope (unreleased)
 
-The SpWKit maintainer approved the generic endpoint scope described in
-[v0.8 SpaceWire interface dispositions](v08-spacewire-interface-dispositions.md)
-on 12 December 2026:
+The maintainer's approved generic endpoint identity is **not a waiver**
+of mandatory ECSS node-level requirements. The controlling
+[claim-impact gate](v08-ecss-claim-impact.md), based on
+**ECSS-E-ST-50-12C Rev.1 (15 May 2019)**, establishes:
 
-- distributed interrupts are **not implemented or advertised** by the portable
-  C API;
-- physical/encoding/data-link node-management parameter obligations belong to
-  the concrete integrating node/provider rather than generic `spw_port_*`
-  statistics;
-- the full SpaceWire MIB and SET/GET_PARAMETER services remain outside the
-  generic endpoint/link ABI.
+- distributed interrupts are **optional** in a node/router (`5.6.5.1a`).
+  They are not currently implemented or advertised in SpWKit; providers
+  implementing them must meet the applicable behavior and service primitives;
+- `5.6.7a` requires a concrete SpaceWire node to expose port management
+  parameters across the layers; software link state or statistics alone
+  do **not** satisfy that requirement;
+- `5.7` and `6.5` impose MIB parameter integration and SET/GET services
+  on the complete node. Currently these are **unverified node-conformance
+  obligations**, not an ECSS `not-applicable` decision;
+- `5.6.4` time codes are optional in a node, but if supported require
+  node-side register/sequence behavior beyond SpWKit's six-bit service type.
 
-These are product-scope decisions. They neither establish that a concrete
-node complies with ECSS-E-ST-50-12C Rev.1 nor alter the immutable v0.7.0
-conformance traceability. If a hardware provider later needs common service
-primitives, any proposed API/callback extension must be separately reviewed,
-capability-gated, and verified across applicable backends before the v0.9
-freeze.
+Before the planned v0.9 ABI freeze, evaluate whether a portable,
+capability-gated management API and provider-callback extension is warranted
+for a testable SpWKit contribution to MIB conformance. Even if the
+implementation is provider-owned, complete-node conformance requires named
+owner and direct evidence. No new public API or physical SpaceWire HIL is
+claimed in this documentation-only assessment.
 
 ## Hardware and FPGA stop line
 
