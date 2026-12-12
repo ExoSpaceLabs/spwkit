@@ -49,8 +49,15 @@ v0.7.0 package/API promise yet:
   Ethernet TX cost than UDP on the measured host, and a current raw RX
   copy/AF_PACKET cost that remains an optimization target.
 
-Issue #229 is complete. #230 remains open only for embedded MAC/DMA/IRQ
-performance evidence when the target driver and hardware setup are available.
+The transport-provider architectural work (#229) and scoped
+post-refactor performance-characterization gate (#230) are **closed**.
+A newer end-to-end benchmark campaign (#264; draft PR #265) is not part of
+the immutable v0.7.0 release. The PC↔STM32 RAW Ethernet receive-burst
+sensitivity (#266; diagnostic draft PR #269) is **open and isolated**, with
+the 400 MHz/4 MiB Pi↔STM32 no-pacing test showing zero ACK timeouts and
+the matched PC no-pacing test requiring retransmissions. Those results
+show host-arrival-pattern sensitivity, not a proven Ethernet DMA overflow,
+not an accepted performance guarantee, and not physical SpaceWire PHY HIL.
 
 ## Runtime and backend contract
 
