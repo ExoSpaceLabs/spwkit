@@ -85,6 +85,12 @@ informative annex is not promoted to a normative obligation.
 | Assurance, anomaly and security | E-ST-40 `5.3.2.1a`, `5.10.2.1a`; Q-ST-80 `5.2.5.1a`, `6.2.9.1a`, `6.3.4.1a`, `6.3.4.6a` | Approve process roles, anomaly closure, coding/static analysis policy and a scoped security assurance plan; investigate open gaps rather than treating passing workflows as a substitute. |
 | Customer-specific obligations | Q-ST-80 `6.3.6.1a`, `6.3.5.2a` | Identify contractually responsible customer/supplier roles; do not manufacture a customer sign-off or project criticality for a generic public repository. |
 
+The [v0.8 interface-disposition review](v08-spacewire-interface-dispositions.md)
+separately examines ECSS-E-ST-50-12C Rev.1 `5.6.5/6.1.3` distributed
+interrupts, `5.6.7` node-management parameters and `5.7/6.5` MIB.
+Its recommendations are **proposals requiring maintainer approval**, not
+implemented functionality or newly verified ECSS requirements.
+
 ### SpaceWire scope remains separate
 
 The positive seven-row `v0.7-r2` software claim in `tests/compliance/ecss-e-st-50-12c-rev1.md` remains unchanged. This intake **does not extend** the ECSS-E-ST-50-12C Rev.1 SpaceWire conformance claim. PHY, LVDS, Data-Strobe, link-engine flow control, full node time-code behavior and controller/link evidence remain hardware/provider-owned. Simulator/RAW Ethernet/STM32 MAC measurements are not physical SpaceWire HIL.
