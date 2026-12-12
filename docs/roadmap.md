@@ -135,11 +135,17 @@ Planned standards work:
 - begin an **ECSS-Q-ST-80** applicability audit and identify product-assurance, verification, static-analysis, robustness and configuration-control gaps that must be closed before v1.0;
 - keep ECSS-E-ST-50-12C Rev.1 software conformance requirement-based and update the matrix as the software surface evolves.
 
-The currently deferred ECSS-E-ST-50-12C Rev.1 software capabilities are evaluated here before the API freezes:
+**Approved v0.8 generic endpoint support boundary (12 December 2026):**
 
-- **distributed interrupts** (`5.6.5`, `6.1.3`): evaluate the public capability/type/API model and implement if it belongs in the stable endpoint contract;
-- **standardized node-management parameters** (`5.6.7`): determine which parameters belong in a generic endpoint library and implement only the applicable subset rather than manufacturing an unrelated management framework to make a compliance table greener;
-- **SpaceWire MIB/service** (`5.7`, `6.5`): assess product relevance and required software surface. It may remain explicitly unsupported or move beyond v1.0 if it does not belong in the core endpoint/link toolkit.
+- **distributed interrupts** (`5.6.5`, `6.1.3`): explicitly unsupported in the generic SpWKit endpoint C API. No capability bit or service stub is advertised; integration into a concrete node remains independently subject to applicable node/provider requirements;
+- **standardized node-management parameters** (`5.6.7`): delegated to the concrete integrating SpaceWire node/provider. Portable link-state and statistics calls are not equivalent to a full node-management implementation;
+- **SpaceWire MIB/service** (`5.7`, `6.5`): outside the generic link toolkit and not claimed. A later optional/provider-specific adapter may be considered if a real application demonstrates a need.
+
+The [approved interface disposition record](v08-spacewire-interface-dispositions.md)
+contains the normative boundaries, architecture rationale and revision gates.
+These are **approved project-scoping decisions**, not evidence of ECSS
+compliance or customer-specific tailoring. An implementation-driven API change
+before v0.9 requires its own approved design and contract tests.
 
 Routing and routing-switch management remain outside the core SpWKit product scope unless that scope is deliberately changed by a future architectural decision.
 
