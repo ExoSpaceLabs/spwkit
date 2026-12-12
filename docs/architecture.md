@@ -158,6 +158,27 @@ SpWKit does not require POSIX or heap allocation at the core API boundary. `spw_
 
 HardRT `0.4.0` is the current validated external RTOS integration baseline. CI provides POSIX execution evidence and Cortex-M7 compile/link evidence. A separate physical NUCLEO-H755ZI-Q qualification has completed through the public DRIVER boundary using real DMA2 and explicit Cortex-M7 cache synchronization. That result is MCU driver/DMA/cache runtime evidence, not physical SpaceWire controller or PHY HIL.
 
+## v0.8 node-service scope (unreleased)
+
+The SpWKit maintainer approved the generic endpoint scope described in
+[v0.8 SpaceWire interface dispositions](v08-spacewire-interface-dispositions.md)
+on 12 December 2026:
+
+- distributed interrupts are **not implemented or advertised** by the portable
+  C API;
+- physical/encoding/data-link node-management parameter obligations belong to
+  the concrete integrating node/provider rather than generic `spw_port_*`
+  statistics;
+- the full SpaceWire MIB and SET/GET_PARAMETER services remain outside the
+  generic endpoint/link ABI.
+
+These are product-scope decisions. They neither establish that a concrete
+node complies with ECSS-E-ST-50-12C Rev.1 nor alter the immutable v0.7.0
+conformance traceability. If a hardware provider later needs common service
+primitives, any proposed API/callback extension must be separately reviewed,
+capability-gated, and verified across applicable backends before the v0.9
+freeze.
+
 ## Hardware and FPGA stop line
 
 The public repository defines the software contracts that hardware drivers and raw-Ethernet frame providers must satisfy. It does not publish or guess proprietary implementation details such as:
