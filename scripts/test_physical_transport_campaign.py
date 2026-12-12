@@ -170,6 +170,35 @@ class OrchestrationContracts(unittest.TestCase):
             self.assertIn("400 MHz", result)
             self.assertNotIn("64 MHz", result)
 
+    def test_pacing_probe_plan_and_bounds(self):
+        runner = Path(__file__).with_name("stm32h755_das_raw_eth_campaign.sh")
+        plan = subprocess.run(
+            ["bash", str(runner), "--profile", "benchmark",
+             "--tx-fragment-gap-us", "250", "--clocks", "400000000",
+             "--bulk-bytes", "4194304", "--show-plan"],
+            capture_output=True, text=True, check=True
+        )
+        self.assertIn("gap_us=250", plan.stdout)
+        self.assertIn("clocks=400000000", plan.stdout)
+        for invalid in ("-1", "2001", "abc", "08"):
+            rejected = subprocess.run(
+                ["bash", str(runner), "--tx-fragment-gap-us", invalid,
+                 "--show-plan"],
+                capture_output=True, text=True
+            )
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("0..2000", rejected.stderr)
+
+    def test_hil_build_roots_normalized_before_cmake(self):
+        campaign = Path(__file__).with_name("stm32h755_das_raw_eth_campaign.sh")
+        hardware = Path(__file__).with_name("stm32h755_das_raw_eth_test.sh")
+        self.assertIn('OUTPUT_ROOT="$PWD/$OUTPUT_ROOT"', campaign.read_text())
+        self.assertIn('BUILD_ROOT="$PWD/$BUILD_ROOT"', hardware.read_text())
+        self.assertIn('--tx-fragment-gap-us "$TX_FRAGMENT_GAP_US"',
+                      campaign.read_text())
+        self.assertIn('--tx-fragment-gap-us "$TX_FRAGMENT_GAP_US"',
+                      hardware.read_text())
+
     def test_full_clock_campaign_not_customized(self):
         file = Path(__file__).with_name("stm32h755_das_raw_eth_campaign.sh")
         content = file.read_text()
